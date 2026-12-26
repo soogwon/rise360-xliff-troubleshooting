@@ -14,7 +14,7 @@ Rise 360 코스에 기존 XLIFF 번역을 옮기는 브라우저 도구입니다
 
 설치 없이 GitHub Pages에서 도구를 열 수 있습니다.
 
-- [한국어](https://soogwon.github.io/rise360-xliff-troubleshooting/rise-360-xliff-troubleshooting.html)
+- [한국어](https://soogwon.github.io/rise360-xliff-troubleshooting/)
 - [English](https://soogwon.github.io/rise360-xliff-troubleshooting/rise-360-xliff-troubleshooting-en.html)
 
 1. 번역을 넣을 Rise 360 코스에서 원문 XLIFF를 내보내고, 기존 번역 XLIFF를 준비합니다.
@@ -37,8 +37,6 @@ A의 Source와 태그·ID를 사용해 결과를 구성합니다. B에서 가져
 | 텍스트 없음 | B의 해당 영역은 있지만 옮길 텍스트가 없습니다. |
 
 </details>
-
-세그먼트 수가 다른 경우를 시험하려면 [A 원문 4개](./test-a-source-4.xlf)와 [B 번역 3개](./test-b-translation-3.xlf)를 사용하세요.
 
 ## English
 

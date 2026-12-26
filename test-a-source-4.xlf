@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file original="test-source" source-language="en" target-language="ko" datatype="plaintext">
+    <body>
+      <trans-unit id="a-welcome"><source>Welcome to the course.</source></trans-unit>
+      <trans-unit id="a-extra"><source>Review the optional guide.</source><target>기존 번역을 유지합니다.</target></trans-unit>
+      <trans-unit id="a-start"><source><g id="a-bold" ctype="bold">Start</g> the lesson.</source></trans-unit>
+      <trans-unit id="a-finish"><source>Finish the course.</source></trans-unit>
+    </body>
+  </file>
+</xliff>

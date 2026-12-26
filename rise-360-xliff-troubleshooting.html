@@ -27,7 +27,7 @@
         <ol>
           <li><strong>파일 준비</strong><p>가져올 Rise 360 코스에서 원문 XLIFF를 다시 내보내고, 옮길 번역이 담긴 XLIFF를 확보합니다.</p></li>
           <li><strong>파일 업로드</strong><p>A 기준 파일에는 새 원문 XLIFF를, B 번역 파일에는 기존 번역 XLIFF를 올립니다.</p><a href="#fileUpload">A/B 파일 선택으로 이동</a></li>
-          <li><strong>대응 확인 및 다운로드</strong><p>미리보기에서 세그먼트 대응을 확인하고, 필요한 행을 변경하거나 제외한 뒤 결과를 다운로드합니다.</p></li>
+          <li><strong>대응 확인 및 다운로드</strong><p>미리보기에서 번역을 확인하고, 필요한 텍스트를 더블클릭해 수정한 뒤 결과를 다운로드합니다.</p></li>
           <li><strong>Rise 360에서 import</strong><p>다운로드한 XLIFF를 원문 XLIFF를 내보냈던 같은 코스에 import 합니다.</p></li>
         </ol>
       </section>
@@ -49,12 +49,29 @@
       <p class="error-message compare-error" id="compareError" role="alert"></p>
       <section class="compare-result hidden" id="compareResult">
         <div class="compare-summary">
-          <div><span>적용 세그먼트</span><strong id="matchedCount">0</strong></div>
+          <div><span>대응 세그먼트 수</span><strong id="matchedCount">0</strong></div>
           <div><span>구조 주의</span><strong id="warningCount">0</strong></div>
-          <div><span>적용 제외 A / 미선택 B</span><strong id="extraCount">0 / 0</strong></div>
-          <button class="outline-button" id="downloadButton" type="button">치환된 A 다운로드</button>
+          <div><span>미대응 A / 미대응 B</span><strong id="extraCount">0 / 0</strong></div>
+          <button class="outline-button" id="downloadButton" type="button">수정된 xliff 다운로드</button>
         </div>
-        <p class="compare-note" id="compareNote"></p>
+        <ul class="compare-note" id="compareNote"></ul>
+        <details class="status-guide">
+          <summary>상태 안내</summary>
+          <dl>
+            <dt>OK</dt>
+            <dd>번역 텍스트가 A의 Target에 반영됐습니다.</dd>
+            <dt>OK · 태그 사이 텍스트 위치 확인</dt>
+            <dd>번역은 반영됐지만, 태그 사이에서 텍스트가 나뉘는 방식이 달라 번역 위치를 확인해야 합니다.</dd>
+            <dt>미대응</dt>
+            <dd>같은 순서의 B 세그먼트가 없고 직접 입력한 번역도 없습니다. 이 행은 원본 그대로 저장됩니다.</dd>
+            <dt>A Source 없음</dt>
+            <dd>A 세그먼트에 Source가 없어 Target을 만들거나 갱신할 수 없습니다.</dd>
+            <dt>B 영역 없음</dt>
+            <dd>B 세그먼트는 있지만, 가져오도록 선택한 Source 또는 Target이 없습니다.</dd>
+            <dt>텍스트 없음</dt>
+            <dd>B의 해당 영역은 있지만, 옮길 텍스트가 없습니다.</dd>
+          </dl>
+        </details>
         <div class="compare-table">
           <div class="compare-table-head"><div>#</div><div>A Source</div><div>A Target에 넣을 B 텍스트</div><div>상태</div></div>
           <div id="compareRows"></div>
@@ -62,15 +79,6 @@
       </section>
     </main>
     <footer>© 2026 <a href="https://github.com/soogwon">soogwon</a></footer>
-    <dialog id="mappingDialog" aria-labelledby="mappingTitle">
-      <form method="dialog">
-        <h2 id="mappingTitle">대응 세그먼트 변경</h2>
-        <label class="content-select">B 세그먼트 <select id="mappingChoice"></select></label>
-        <p id="mappingPreview"></p>
-        <button value="cancel">취소</button>
-        <button value="apply">적용</button>
-      </form>
-    </dialog>
     <script src="./compare-language.js"></script>
     <script src="./compare.js"></script>
   </body>

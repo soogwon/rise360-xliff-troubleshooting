@@ -27,7 +27,7 @@
         <ol>
           <li><strong>Prepare the files</strong><p>Export a fresh source XLIFF from the destination Rise 360 course and locate the XLIFF containing the existing translation.</p></li>
           <li><strong>Upload the files</strong><p>Upload the fresh source XLIFF as file A and the existing translation XLIFF as file B.</p><a href="#fileUpload">Go to file selection</a></li>
-          <li><strong>Review matches and download</strong><p>Review the segment matches in the preview. Change or exclude any rows as needed, then download the result.</p></li>
+          <li><strong>Review matches and download</strong><p>Review the translations in the preview. Double-click any text you need to edit, then download the result.</p></li>
           <li><strong>Import into Rise 360</strong><p>Import the downloaded XLIFF into the same course you exported the source XLIFF from.</p></li>
         </ol>
       </section>
@@ -49,12 +49,29 @@
       <p class="error-message compare-error" id="compareError" role="alert"></p>
       <section class="compare-result hidden" id="compareResult">
         <div class="compare-summary">
-          <div><span>Updated segments</span><strong id="matchedCount">0</strong></div>
+          <div><span>Matched segments</span><strong id="matchedCount">0</strong></div>
           <div><span>Structure warnings</span><strong id="warningCount">0</strong></div>
-          <div><span>Excluded A / Unselected B</span><strong id="extraCount">0 / 0</strong></div>
+          <div><span>Unmatched A / Unmatched B</span><strong id="extraCount">0 / 0</strong></div>
           <button class="outline-button" id="downloadButton" type="button">Download updated XLIFF</button>
         </div>
-        <p class="compare-note" id="compareNote"></p>
+        <ul class="compare-note" id="compareNote"></ul>
+        <details class="status-guide">
+          <summary>Status guide</summary>
+          <dl>
+            <dt>OK</dt>
+            <dd>Translation text was written to A’s Target.</dd>
+            <dt>OK · check text placement around tags</dt>
+            <dd>The translation was written, but the text is split differently around tags. Review its placement.</dd>
+            <dt>Unmatched</dt>
+            <dd>There is no B segment at the same position and no manually entered translation. This row is saved unchanged.</dd>
+            <dt>Missing A Source</dt>
+            <dd>The A segment has no Source, so its Target cannot be created or updated.</dd>
+            <dt>Missing B text field</dt>
+            <dd>The B segment exists, but its selected Source or Target field is missing.</dd>
+            <dt>No text</dt>
+            <dd>The selected B field exists but contains no text to transfer.</dd>
+          </dl>
+        </details>
         <div class="compare-table">
           <div class="compare-table-head"><div>#</div><div>A Source</div><div>B text for A Target</div><div>Status</div></div>
           <div id="compareRows"></div>
@@ -62,15 +79,6 @@
       </section>
     </main>
     <footer>© 2026 <a href="https://github.com/soogwon">soogwon</a></footer>
-    <dialog id="mappingDialog" aria-labelledby="mappingTitle">
-      <form method="dialog">
-        <h2 id="mappingTitle">Change segment match</h2>
-        <label class="content-select">B segment <select id="mappingChoice"></select></label>
-        <p id="mappingPreview"></p>
-        <button value="cancel">Cancel</button>
-        <button value="apply">Apply</button>
-      </form>
-    </dialog>
     <script src="./compare-language.js"></script>
     <script src="./compare.js"></script>
   </body>

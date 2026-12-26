@@ -1,17 +1,6 @@
-const state = { a: null, b: null, output: '', mapping: new Map() };
+const state = { a: null, b: null, output: '', textEdits: new Map() };
 const $ = (selector) => document.querySelector(selector);
 const label = (ko, en) => document.documentElement.lang === 'en' ? en : ko;
-const mappingDialog = $('#mappingDialog');
-const mappingChoice = $('#mappingChoice');
-let activeRow;
-
-mappingChoice.addEventListener('change', updateMappingPreview);
-mappingDialog.addEventListener('close', () => {
-  if (mappingDialog.returnValue !== 'apply' || !state.a || !state.b) return;
-  state.mapping.set(activeRow, mappingChoice.value === '' ? null : Number(mappingChoice.value));
-  compareFiles();
-  $('#compareRows').children[activeRow]?.querySelector('button').focus();
-});
 
 setupFilePicker('a', '#fileA', '#dropA', '#nameA');
 setupFilePicker('b', '#fileB', '#dropB', '#nameB');
@@ -36,9 +25,8 @@ async function loadFile(key, file, nameSelector) {
   if (!file) return;
   const pending = { file };
   state[key] = pending;
-  state.mapping.clear();
+  state.textEdits.clear();
   state.output = '';
-  if (mappingDialog.open) mappingDialog.close('cancel');
   $('#compareResult').classList.add('hidden');
   $(nameSelector).textContent = file.name;
   showError('');
@@ -116,7 +104,7 @@ function replaceTextOnly(destination, source) {
   return { ok: true, warning: destinationNodes.length !== sourceNodes.length };
 }
 
-function compareFiles() {
+function compareFiles(refreshRows = true) {
   if (!state.a?.units || !state.b?.units) return;
   const xml = new DOMParser().parseFromString(state.a.text, 'application/xml');
   const outputUnits = getUnits(xml);
@@ -131,15 +119,20 @@ function compareFiles() {
     const unit = outputUnits[index];
     const destination = directChild(unit, 'source');
     const template = directChild(unit, 'seg-source') || destination;
-    const bIndex = state.mapping.has(index) ? state.mapping.get(index) : (index < state.b.units.length ? index : null);
-    const source = bIndex === null ? null : contentElement(state.b.units[bIndex], fieldB);
+    const bIndex = index < state.b.units.length ? index : null;
+    const edited = state.textEdits.has(index);
+    let source = bIndex === null ? null : contentElement(state.b.units[bIndex], fieldB);
+    if (edited) {
+      source = xml.createElement('text');
+      source.appendChild(xml.createTextNode(state.textEdits.get(index)));
+    }
     const before = destination?.textContent || '';
     const incoming = source?.textContent || '';
-    let status = label('적용됨', 'Applied');
+    let status = 'OK';
     let warning = false;
-    if (bIndex === null) {
+    if (bIndex === null && !edited) {
       excluded += 1;
-      status = label('적용 제외', 'Excluded');
+      status = label('미대응', 'Unmatched');
     } else if (!destination || !source) {
       status = !destination ? label('A Source 없음', 'Missing A Source') : label('B 영역 없음', 'Missing B text field');
       warning = true;
@@ -147,7 +140,7 @@ function compareFiles() {
       const result = writeTarget(unit, destination, template, source);
       if (result.ok) applied += 1;
       warning = result.warning;
-      status = result.ok ? (warning ? label('적용됨 · 슬롯 다름', 'Applied · different text slots') : label('적용됨', 'Applied')) : label('텍스트 없음', 'No text');
+      status = result.ok ? (warning ? label('OK · 태그 사이 텍스트 위치 확인', 'OK · check text placement around tags') : 'OK') : label('텍스트 없음', 'No text');
     }
     if (bIndex !== null) selected.add(bIndex);
     if (warning) warnings += 1;
@@ -158,31 +151,69 @@ function compareFiles() {
   $('#matchedCount').textContent = applied;
   $('#warningCount').textContent = warnings;
   $('#extraCount').textContent = `${excluded} / ${state.b.units.length - selected.size}`;
-  $('#compareNote').textContent = label(`A ${outputUnits.length}개, B ${state.b.units.length}개 · 처음에는 문서 순서로 대응합니다. 각 행에서 B 세그먼트를 바꾸거나 적용에서 제외할 수 있습니다.`, `A: ${outputUnits.length} segments, B: ${state.b.units.length} segments. Initial matches follow document order. You can change or exclude the match in each row.`);
-  renderRows(rows);
+  const notes = [
+    label(`원문 A는 ${outputUnits.length}개, 번역 B는 ${state.b.units.length}개입니다.`, `Source A has ${outputUnits.length} segments and translation B has ${state.b.units.length}.`),
+    label('파일의 위에서부터 A 1번에 B 1번, A 2번에 B 2번처럼 짝을 맞춥니다.', 'Segments are paired from the top of each file, A 1 with B 1, A 2 with B 2, and so on.'),
+    label('번역이 잘못 들어갔거나 비어 있다면, 해당 칸의 텍스트나 ‘—’를 더블클릭해 고쳐 주세요.', 'If a translation is incorrect or missing, double-click the text or the dash (—) to edit it.'),
+  ];
+  $('#compareNote').replaceChildren(...notes.map((note) => {
+    const item = document.createElement('li');
+    item.textContent = note;
+    return item;
+  }));
+  if (refreshRows) renderRows(rows);
   $('#compareResult').classList.remove('hidden');
+  return rows;
 }
 
-function openMapping(row) {
-  activeRow = row.index;
-  $('#mappingTitle').textContent = label(`A ${row.index + 1}번의 대응 세그먼트`, `Match for A segment ${row.index + 1}`);
-  const field = $('#fieldB').value;
-  const options = state.b.units.map((unit, index) => {
-    const text = contentElement(unit, field)?.textContent.trim().replace(/\s+/g, ' ') || label('텍스트 없음', 'No text');
-    return new Option(`B ${index + 1} · ${text.slice(0, 100)}`, String(index));
+function createEditableText(row) {
+  const text = document.createElement('div');
+  text.textContent = row.incoming || '—';
+
+  text.className = 'editable-target';
+  text.tabIndex = 0;
+  text.setAttribute('role', 'button');
+  text.setAttribute('aria-label', label(`A ${row.index + 1}번 Target 텍스트 편집`, `Edit Target text for A segment ${row.index + 1}`));
+  text.title = label('더블클릭하여 텍스트 편집', 'Double-click to edit text');
+  const edit = () => {
+    const editor = document.createElement('textarea');
+    editor.className = 'target-text-input';
+    editor.value = row.incoming;
+    editor.setAttribute('aria-label', text.getAttribute('aria-label'));
+    text.replaceWith(editor);
+    const save = () => {
+      if (editor.value !== row.incoming) state.textEdits.set(row.index, editor.value);
+      const updated = compareFiles(false)?.[row.index];
+      if (!updated) return;
+      const status = editor.parentElement?.nextElementSibling;
+      if (status) {
+        status.textContent = updated.status;
+        status.className = updated.warning ? 'status-warning' : 'status-ok';
+      }
+      editor.replaceWith(createEditableText(updated));
+    };
+    editor.addEventListener('blur', save, { once: true });
+    editor.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        editor.removeEventListener('blur', save);
+        editor.replaceWith(text);
+        text.focus();
+      } else if (event.key === 'Enter' && !event.shiftKey && !event.isComposing && event.keyCode !== 229) {
+        event.preventDefault();
+        editor.blur();
+        $('#compareRows').children[row.index]?.querySelector('.editable-target')?.focus();
+      }
+    });
+    editor.focus();
+  };
+  text.addEventListener('dblclick', edit);
+  text.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      edit();
+    }
   });
-  mappingChoice.replaceChildren(new Option(label('적용 제외', 'Exclude'), ''), ...options);
-  mappingChoice.value = row.bIndex === null ? '' : String(row.bIndex);
-  updateMappingPreview();
-  mappingDialog.returnValue = '';
-  mappingDialog.showModal();
-}
-
-function updateMappingPreview() {
-  const index = mappingChoice.value;
-  $('#mappingPreview').textContent = index === ''
-    ? label('이 A 세그먼트는 원본 그대로 저장됩니다.', 'This A segment will be saved as it appears in the original file.')
-    : contentElement(state.b.units[Number(index)], $('#fieldB').value)?.textContent || label('텍스트 없음', 'No text');
+  return text;
 }
 
 function renderRows(rows) {
@@ -192,14 +223,8 @@ function renderRows(rows) {
     element.className = 'compare-row';
     const number = document.createElement('div'); number.textContent = row.index + 1;
     const before = document.createElement('div'); before.textContent = row.before || '—';
-    const incoming = document.createElement('div'); incoming.textContent = row.incoming || '—';
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'mapping-button';
-    button.textContent = row.bIndex === null ? label('제외됨 · 변경', 'Excluded · Change') : label(`B ${row.bIndex + 1}번 · 변경`, `B ${row.bIndex + 1} · Change`);
-    button.setAttribute('aria-label', label(`A ${row.index + 1}번 대응 변경 (${button.textContent})`, `Change match for A segment ${row.index + 1} (${button.textContent})`));
-    button.addEventListener('click', () => openMapping(row));
-    incoming.prepend(button);
+    const incoming = document.createElement('div');
+    incoming.append(createEditableText(row));
     const status = document.createElement('div'); status.textContent = row.status;
     status.className = row.warning ? 'status-warning' : row.bIndex === null ? 'status-excluded' : 'status-ok';
     element.append(number, before, incoming, status);

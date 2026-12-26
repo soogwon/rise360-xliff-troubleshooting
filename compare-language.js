@@ -88,13 +88,19 @@ function setupCompareLanguage(onChange) {
       onChange();
   }
 
-  try {
-    const saved = localStorage.getItem(preferenceKey);
-    const preferredLink = Array.from(links).find((link) => link.hreflang === saved);
-    if (preferredLink && saved !== initialLanguage) applyLanguage(preferredLink);
-  } catch {
-    // The page language is available even when browser storage is blocked.
+  const pageUrl = new URL(location.href);
+  const requestedLanguage = pageUrl.searchParams.get('lang');
+  const hasLanguageParam = requestedLanguage === 'ko' || requestedLanguage === 'en';
+  let preferredLanguage = requestedLanguage;
+  if (!hasLanguageParam) {
+    try {
+      preferredLanguage = localStorage.getItem(preferenceKey);
+    } catch {
+      // Keep the page language when browser storage is blocked.
+    }
   }
+  const preferredLink = Array.from(links).find((link) => link.hreflang === preferredLanguage);
+  if (preferredLink && preferredLanguage !== initialLanguage) applyLanguage(preferredLink);
 
   for (const link of links) {
     link.addEventListener('click', (event) => {
@@ -104,6 +110,11 @@ function setupCompareLanguage(onChange) {
         localStorage.setItem(preferenceKey, link.hreflang);
       } catch {
         // Language switching still works for the current page.
+      }
+      if (hasLanguageParam) {
+        const currentUrl = new URL(location.href);
+        currentUrl.searchParams.set('lang', link.hreflang);
+        history.replaceState(history.state, '', currentUrl);
       }
       if (link.hreflang !== document.documentElement.lang) applyLanguage(link);
     });

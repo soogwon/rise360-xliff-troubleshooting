@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Articulate에서 내보낸 XLIFF를 기준으로 기존 번역을 옮기는 트러블슈팅 도구" />
+    <title>Rise 360 XLIFF 트러블슈팅</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="compare-page">
+      <nav class="rise-language" aria-label="페이지 언어">
+        <a href="./rise-360-xliff-troubleshooting.html" lang="ko" hreflang="ko" aria-current="page">한국어</a>
+        <a href="./rise-360-xliff-troubleshooting-en.html" lang="en" hreflang="en">English</a>
+      </nav>
+      <section class="compare-intro">
+        <h1>Rise 360 XLIFF <span lang="ko">트러블슈팅</span></h1>
+        <p>다른 코스에서 내보낸 번역 XLIFF를 import 할 때 아래 오류가 표시됩니다. 번역이 들어가야 하는 코스에서 새로 내보낸 원문 XLIFF에 기존 번역 텍스트를 옮겨 해결할 수 있습니다.</p>
+        <blockquote class="rise-error" lang="en">
+          <strong>XLIFF translation file doesn't match the course</strong>
+          <p>XLIFF translation files can only be imported to the same course they originated from. The files are unique to each piece of content.</p>
+        </blockquote>
+      </section>
+
+      <section class="rise-workflow" aria-labelledby="workflowTitle">
+        <h2 id="workflowTitle">오류 해결 순서</h2>
+        <ol>
+          <li><strong>파일 준비</strong><p>가져올 Rise 360 코스에서 원문 XLIFF를 다시 내보내고, 옮길 번역이 담긴 XLIFF를 확보합니다.</p></li>
+          <li><strong>파일 업로드</strong><p>A 기준 파일에는 새 원문 XLIFF를, B 번역 파일에는 기존 번역 XLIFF를 올립니다.</p><a href="#fileUpload">A/B 파일 선택으로 이동</a></li>
+          <li><strong>대응 확인 및 다운로드</strong><p>미리보기에서 세그먼트 대응을 확인하고, 필요한 행을 변경하거나 제외한 뒤 결과를 다운로드합니다.</p></li>
+          <li><strong>Rise 360에서 import</strong><p>다운로드한 XLIFF를 원문 XLIFF를 내보냈던 같은 코스에 import 합니다.</p></li>
+        </ol>
+      </section>
+
+      <section class="compare-upload" id="fileUpload" tabindex="-1" aria-label="원문 및 번역 XLIFF 선택">
+        <p class="file-privacy">선택한 XLIFF 파일은 내 기기의 브라우저에서만 처리되며, 서버로 전송되지 않습니다.</p>
+        <article class="file-card">
+          <span class="file-letter">A</span><h2>기준 파일</h2><p>가져올 Rise 360 코스에서 새로 내보낸 원문 XLIFF</p>
+          <label class="compact-drop" id="dropA" for="fileA"><input id="fileA" type="file" accept=".xlf,.xliff,application/xml,text/xml" /><strong id="nameA">A 파일 선택</strong><small>.xlf, .xliff</small></label>
+        </article>
+        <div class="transfer-arrow" aria-hidden="true">←</div>
+        <article class="file-card">
+          <span class="file-letter secondary">B</span><h2>번역 파일</h2><p>A에 옮길 번역 텍스트가 들어 있는 XLIFF</p>
+          <label class="compact-drop" id="dropB" for="fileB"><input id="fileB" type="file" accept=".xlf,.xliff,application/xml,text/xml" /><strong id="nameB">B 파일 선택</strong><small>.xlf, .xliff</small></label>
+          <label class="content-select">가져올 영역<select id="fieldB"><option value="auto">자동 (Target 우선)</option><option value="source">Source</option><option value="target">Target</option></select></label>
+        </article>
+      </section>
+
+      <p class="error-message compare-error" id="compareError" role="alert"></p>
+      <section class="compare-result hidden" id="compareResult">
+        <div class="compare-summary">
+          <div><span>적용 세그먼트</span><strong id="matchedCount">0</strong></div>
+          <div><span>구조 주의</span><strong id="warningCount">0</strong></div>
+          <div><span>적용 제외 A / 미선택 B</span><strong id="extraCount">0 / 0</strong></div>
+          <button class="outline-button" id="downloadButton" type="button">치환된 A 다운로드</button>
+        </div>
+        <p class="compare-note" id="compareNote"></p>
+        <div class="compare-table">
+          <div class="compare-table-head"><div>#</div><div>A Source</div><div>A Target에 넣을 B 텍스트</div><div>상태</div></div>
+          <div id="compareRows"></div>
+        </div>
+      </section>
+    </main>
+    <footer>© 2026 <a href="https://github.com/soogwon">soogwon</a></footer>
+    <dialog id="mappingDialog" aria-labelledby="mappingTitle">
+      <form method="dialog">
+        <h2 id="mappingTitle">대응 세그먼트 변경</h2>
+        <label class="content-select">B 세그먼트 <select id="mappingChoice"></select></label>
+        <p id="mappingPreview"></p>
+        <button value="cancel">취소</button>
+        <button value="apply">적용</button>
+      </form>
+    </dialog>
+    <script src="./compare-language.js"></script>
+    <script src="./compare.js"></script>
+  </body>
+</html>

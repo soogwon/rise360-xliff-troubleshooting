@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Transfer an existing translation to a fresh XLIFF export from Rise 360." />
+    <title>Rise 360 XLIFF Troubleshooting</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="compare-page">
+      <nav class="rise-language" aria-label="Page language">
+        <a href="./rise-360-xliff-troubleshooting.html" lang="ko" hreflang="ko">한국어</a>
+        <a href="./rise-360-xliff-troubleshooting-en.html" lang="en" hreflang="en" aria-current="page">English</a>
+      </nav>
+      <section class="compare-intro">
+        <h1>Rise 360 XLIFF <span lang="en">Troubleshooting</span></h1>
+        <p>This error appears when you import a translation XLIFF exported from another course. To resolve it, transfer the existing translation into a fresh source XLIFF export from the course you want to translate.</p>
+        <blockquote class="rise-error" lang="en">
+          <strong>XLIFF translation file doesn't match the course</strong>
+          <p>XLIFF translation files can only be imported to the same course they originated from. The files are unique to each piece of content.</p>
+        </blockquote>
+      </section>
+
+      <section class="rise-workflow" aria-labelledby="workflowTitle">
+        <h2 id="workflowTitle">How to resolve the error</h2>
+        <ol>
+          <li><strong>Prepare the files</strong><p>Export a fresh source XLIFF from the destination Rise 360 course and locate the XLIFF containing the existing translation.</p></li>
+          <li><strong>Upload the files</strong><p>Upload the fresh source XLIFF as file A and the existing translation XLIFF as file B.</p><a href="#fileUpload">Go to file selection</a></li>
+          <li><strong>Review matches and download</strong><p>Review the segment matches in the preview. Change or exclude any rows as needed, then download the result.</p></li>
+          <li><strong>Import into Rise 360</strong><p>Import the downloaded XLIFF into the same course you exported the source XLIFF from.</p></li>
+        </ol>
+      </section>
+
+      <section class="compare-upload" id="fileUpload" tabindex="-1" aria-label="Select source and translation XLIFF files">
+        <p class="file-privacy">Your XLIFF files are processed locally in your browser and are never sent to a server.</p>
+        <article class="file-card">
+          <span class="file-letter">A</span><h2>Source file</h2><p>Fresh source XLIFF export from the destination Rise 360 course</p>
+          <label class="compact-drop" id="dropA" for="fileA"><input id="fileA" type="file" accept=".xlf,.xliff,application/xml,text/xml" /><strong id="nameA">Choose file A</strong><small>.xlf, .xliff</small></label>
+        </article>
+        <div class="transfer-arrow" aria-hidden="true">←</div>
+        <article class="file-card">
+          <span class="file-letter secondary">B</span><h2>Translation file</h2><p>XLIFF containing the translation to transfer to file A</p>
+          <label class="compact-drop" id="dropB" for="fileB"><input id="fileB" type="file" accept=".xlf,.xliff,application/xml,text/xml" /><strong id="nameB">Choose file B</strong><small>.xlf, .xliff</small></label>
+          <label class="content-select">Text to transfer<select id="fieldB"><option value="auto">Auto (prefer Target)</option><option value="source">Source</option><option value="target">Target</option></select></label>
+        </article>
+      </section>
+
+      <p class="error-message compare-error" id="compareError" role="alert"></p>
+      <section class="compare-result hidden" id="compareResult">
+        <div class="compare-summary">
+          <div><span>Updated segments</span><strong id="matchedCount">0</strong></div>
+          <div><span>Structure warnings</span><strong id="warningCount">0</strong></div>
+          <div><span>Excluded A / Unselected B</span><strong id="extraCount">0 / 0</strong></div>
+          <button class="outline-button" id="downloadButton" type="button">Download updated XLIFF</button>
+        </div>
+        <p class="compare-note" id="compareNote"></p>
+        <div class="compare-table">
+          <div class="compare-table-head"><div>#</div><div>A Source</div><div>B text for A Target</div><div>Status</div></div>
+          <div id="compareRows"></div>
+        </div>
+      </section>
+    </main>
+    <footer>© 2026 <a href="https://github.com/soogwon">soogwon</a></footer>
+    <dialog id="mappingDialog" aria-labelledby="mappingTitle">
+      <form method="dialog">
+        <h2 id="mappingTitle">Change segment match</h2>
+        <label class="content-select">B segment <select id="mappingChoice"></select></label>
+        <p id="mappingPreview"></p>
+        <button value="cancel">Cancel</button>
+        <button value="apply">Apply</button>
+      </form>
+    </dialog>
+    <script src="./compare-language.js"></script>
+    <script src="./compare.js"></script>
+  </body>
+</html>

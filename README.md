@@ -14,8 +14,8 @@ Rise 360 코스에 기존 XLIFF 번역을 옮기는 브라우저 도구입니다
 
 설치 없이 GitHub Pages에서 도구를 열 수 있습니다.
 
-- [한국어](https://soogwon.github.io/rise360-xliff-troubleshooting/)
-- [English](https://soogwon.github.io/rise360-xliff-troubleshooting/rise-360-xliff-troubleshooting-en.html)
+- [한국어](https://soogwon.github.io/rise360-xliff-troubleshooting/?lang=ko)
+- [English](https://soogwon.github.io/rise360-xliff-troubleshooting/?lang=en)
 
 1. 번역을 넣을 Rise 360 코스에서 원문 XLIFF를 내보내고, 기존 번역 XLIFF를 준비합니다.
 2. **A 기준 파일**에 새 원문 XLIFF를, **B 번역 파일**에 기존 번역 XLIFF를 선택합니다.
